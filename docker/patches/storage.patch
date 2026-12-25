@@ -1,0 +1,30 @@
+diff --git a/hyla_slam/hylacomylus/chunk.hpp b/hyla_slam/hylacomylus/chunk.hpp
+index de90d44..e482e4d 100644
+--- a/hyla_slam/hylacomylus/chunk.hpp
++++ b/hyla_slam/hylacomylus/chunk.hpp
+@@ -39,7 +39,9 @@ struct Chunk {
+         }
+         
+         if (std::filesystem::exists(Chunk::getFileAddress())) {
+-            pcl::io::loadPCDFile(Chunk::getFileAddress(), *chunk);
++            PointCloud existing;
++            pcl::io::loadPCDFile(Chunk::getFileAddress(), existing);
++            *chunk += existing;
+         }
+         loaded = true;
+     }
+diff --git a/hyla_slam/hylacomylus/hylacomylus.cpp b/hyla_slam/hylacomylus/hylacomylus.cpp
+index 10e3fd2..01901c8 100644
+--- a/hyla_slam/hylacomylus/hylacomylus.cpp
++++ b/hyla_slam/hylacomylus/hylacomylus.cpp
+@@ -147,6 +147,10 @@ void Hylacomylus::update(PointCloud::Ptr &cloud, const Sophus::SE3d &pose, const
+ 
+ PointCloud::Ptr Hylacomylus::sparseMap(const Sophus::SE3d &pose, const bool &all_memory_data, const std::optional<double> &radius, const std::optional<Sophus::SE3d> &projected_pose) 
+ {
++    if (!config_.maintain_sparse_chunks) {
++        return denseMap(pose, all_memory_data, radius.has_value() ? radius : config_.sparse_map_radius, projected_pose);
++    }
++
+     PointCloud::Ptr map (new PointCloud);
+     
+     if (all_memory_data) {
