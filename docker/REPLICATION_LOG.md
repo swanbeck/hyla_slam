@@ -72,11 +72,11 @@ public), and only one of the paper's sequences was available here.
 
    | Slips at 5 m/s | Full drives with mapping, final ATE > 1 m | Shorter drives without mapping, error > 0.3 m |
    |---|---|---|
-   | released code | 0 of 6 | 2 of 14 |
+   | released code | 1 of 8 (1.22 m, in the last test of this demo) | 2 of 14 |
    | Release build, no changes | not run | 0 of 5 |
    | Release build with all the changes below | 2 of 6 (1.94 and 4.43 m) | 3 of 5 |
 
-   The changes do not touch the localization when both frames are the same, as here. In the three drives that were looked at, the slip
+   The changes do not touch the localization when both frames are the same, as here. In three drives with the changes that were looked at, the slip
    began where the simulated car starts to turn abruptly, but a street with gradual turns also gave slips (3 of 5). Uneven sending times
    and pauses of 0.5 s of the car did not cause it. The cause is still open. On KITTI 00 the same Release build with the changes has an
    ATE of 4.07 m, so we see no such problem there. The demo prints the ATE check with its unchanged limit, but its exit code leaves it
