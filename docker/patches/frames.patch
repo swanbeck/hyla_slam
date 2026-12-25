@@ -1,0 +1,40 @@
+diff --git a/hyla_slam/ros/behaviors_node.cpp b/hyla_slam/ros/behaviors_node.cpp
+index f24087a..b2dfb85 100644
+--- a/hyla_slam/ros/behaviors_node.cpp
++++ b/hyla_slam/ros/behaviors_node.cpp
+@@ -225,7 +225,7 @@ void BehaviorsNode::getPoseEstimate(std::shared_ptr<hyla_slam_interfaces::srv::G
+ 
+     // use it to back out an estimate for the transform of the robot frame WRT to the fixed frame
+     auto robot_lidar_estimate {tf2::transformToSophus(robot_lidar_transform)};
+-    Sophus::SE3d map_robot_estimate {map_lidar_estimate * robot_lidar_estimate.inverse()};
++    Sophus::SE3d map_robot_estimate {map_lidar_estimate * robot_lidar_estimate};
+ 
+     // now convert transform to pose and set
+     geometry_msgs::msg::PoseStamped pose_msg;
+@@ -276,7 +276,7 @@ void BehaviorsNode::setLocalizationEstimate(const std::shared_ptr<hyla_slam_inte
+     Sophus::SE3d robot_lidar_pose(tf2::transformToSophus(robot_lidar_transform));
+ 
+     // compute transform and set in localizer
+-    Sophus::SE3d map_lidar_pose {map_robot_pose * robot_lidar_pose};
++    Sophus::SE3d map_lidar_pose {map_robot_pose * robot_lidar_pose.inverse()};
+     {
+         std::unique_lock<std::shared_mutex> lock(mutex_);
+         localizer_->setPose(map_lidar_pose);
+@@ -358,7 +358,7 @@ void BehaviorsNode::indexData(const std::shared_ptr<hyla_slam_interfaces::srv::I
+             RCLCPP_WARN(this->get_logger(), "Could not transform %s to %s: %s", params_.localization_frame.c_str(), params_.robot_frame.c_str(), ex.what());
+             return;
+         }
+-        transform = tf2::transformToSophus(robot_lidar_transform);
++        transform = tf2::transformToSophus(robot_lidar_transform).inverse();
+     } else {
+         transform = (tf2::transformToSophus(request->local_transform) * tf2::transformToSophus(request->global_transform)).inverse();
+     }
+@@ -542,7 +542,7 @@ void BehaviorsNode::updateLocalization(const sensor_msgs::msg::PointCloud2::Cons
+ 
+     // use it to back out an estimate for the transform of the robot frame WRT to the fixed frame
+     auto robot_lidar_pose {tf2::transformToSophus(robot_lidar_transform)};
+-    Sophus::SE3d map_robot_pose {pose_estimate * robot_lidar_pose.inverse()};
++    Sophus::SE3d map_robot_pose {pose_estimate * robot_lidar_pose};
+ 
+     // broadcast it
+     geometry_msgs::msg::TransformStamped map_robot_tf;

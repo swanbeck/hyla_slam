@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.16)
+project(hyla_replication LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(behaviortree_cpp REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(tf2_ros REQUIRED)
+
+add_executable(bt_runner src/bt_runner.cpp)
+ament_target_dependencies(bt_runner rclcpp behaviortree_cpp sensor_msgs geometry_msgs std_msgs tf2_ros)
+install(TARGETS bt_runner DESTINATION lib/${PROJECT_NAME})
+ament_package()

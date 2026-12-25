@@ -1,0 +1,13 @@
+diff --git a/hyla_slam/ros/behaviors_node.cpp b/hyla_slam/ros/behaviors_node.cpp
+index f24087a..3abfcc6 100644
+--- a/hyla_slam/ros/behaviors_node.cpp
++++ b/hyla_slam/ros/behaviors_node.cpp
+@@ -489,7 +489,7 @@ void BehaviorsNode::getDisplacement(const Capability capability, std::shared_ptr
+         current_pose = localizer_->pose();
+     }
+ 
+-    auto transform {current_pose.matrix() * reference_pose.matrix().inverse()};
++    const Eigen::Matrix4d transform {(reference_pose.inverse() * current_pose).matrix()};
+     
+     // compute linear displacement
+     response->linear = transform.block<3,1>(0,3).norm();

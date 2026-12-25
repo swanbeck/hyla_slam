@@ -1,0 +1,75 @@
+<!-- Behaviour tree of the authors' example (github.com/swanbeck/coral_examples, hyla_slam/bt.xml). Two changes:
+     the tree ends on a trigger (the authors' commented alternative) instead of after 80 s, and the start pose
+     can be given (START_POSE, filled in by demo.py; empty = identity, as in the example). -->
+<root main_tree_to_execute="Main" BTCPP_format="4">
+
+    <BehaviorTree ID="Main">
+        <Sequence>
+            <SubTree ID="StartSLAM"/>
+            <RetryUntilSuccessful num_attempts="-1">
+                <Fallback>
+                    <dummy_RunningIsFailure>
+                        <remote_WaitForRemoteTrigger process_identifier="stop_slam"/>
+                    </dummy_RunningIsFailure>
+                    <ForceFailure>
+                        <SubTree ID="IterateSLAM"/>
+                    </ForceFailure>
+                </Fallback>
+            </RetryUntilSuccessful>
+            <SubTree ID="EndSLAM"/>
+        </Sequence>
+    </BehaviorTree>
+
+    <BehaviorTree ID="StartSLAM">
+        <Sequence>
+            <!--START_POSE-->
+            <hyla_slam_SetLocalizationEstimate/>
+            <hyla_slam_EnableLocalization/>
+            <RetryUntilSuccessful num_attempts="-1">
+                <Sequence>
+                    <Sleep msec="1000"/>
+                    <SubTree ID="GatherData"/>
+                </Sequence>
+            </RetryUntilSuccessful>
+        </Sequence>
+    </BehaviorTree>
+
+    <BehaviorTree ID="EndSLAM">
+        <Sequence>
+            <hyla_slam_DisableLocalization/>
+            <hyla_slam_UnloadData/>
+        </Sequence>
+    </BehaviorTree>
+
+    <BehaviorTree ID="IterateSLAM">
+        <Sequence>
+            <Sequence>
+                <Sleep msec="10"/>
+                <hyla_slam_GetMappingDisplacement
+                    linear_target="10.0"
+                    angular_target="3.14"/>
+                <ForceSuccess>
+                    <SubTree ID="GatherData"/>
+                </ForceSuccess>
+            </Sequence>
+        </Sequence>
+    </BehaviorTree>
+
+    <BehaviorTree ID="GatherData">
+        <Sequence>
+            <watertender_GetPointCloudData
+                topic="/ouster/points"
+                cloud="{point_cloud}"
+                local_transform="{local_transform}"
+                global_transform="{global_transform}"
+            />
+            <hyla_slam_IndexData
+                point_cloud="{point_cloud}"
+                local_transform="{local_transform}"
+                global_transform="{global_transform}"
+                unload_data="true"
+            />
+        </Sequence>
+    </BehaviorTree>
+
+</root>
